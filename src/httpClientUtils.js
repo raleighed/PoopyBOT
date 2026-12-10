@@ -505,7 +505,7 @@ async function fetchImages(query, {
 async function uploadToFileHost(file) {
     const filename = path.basename(file)
 
-    async function fileHostWrapper(key, url, endpoint = "/", resFunc = (res) => res.data) {
+    async function fileHostWrapper(key, url, endpoint = "/", resFunc = (res) => res.data.trim()) {
         const form = new FormData()
 
         form.append(key, fs.readFileSync(file), filename)
