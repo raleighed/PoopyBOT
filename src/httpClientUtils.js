@@ -505,41 +505,28 @@ async function fetchImages(query, {
 async function uploadToFileHost(file) {
     const filename = path.basename(file)
 
+    async function fileHostWrapper(key, url, endpoint = "/", resFunc = (res) => res.data) {
+        const form = new FormData()
+
+        form.append(key, fs.readFileSync(file), filename)
+
+        return axiosClient.post(
+            `${url}${endpoint}`,
+            form,
+            {
+                headers: {
+                    ...clientHeaders,
+                    ...form.getHeaders(),
+                    "Referer": url
+                }
+            }
+        ).then(resFunc)
+    }
+
     const uploadHosts = [
-        async () => {
-            const form = new FormData()
-
-            form.append("files[]", fs.readFileSync(file), filename)
-
-            return axiosClient.post(
-                "https://uguu.se/upload.php",
-                form,
-                {
-                    headers: {
-                        ...clientHeaders,
-                        ...form.getHeaders(),
-                        "Referer": "https://uguu.se/"
-                    }
-                }
-            ).then((res) => res.data?.files?.[0]?.url)
-        },
-        async () => {
-            const form = new FormData()
-
-            form.append("file", fs.readFileSync(file), filename)
-
-            return axiosClient.post(
-                "https://frisk.page/api/files/upload",
-                form,
-                {
-                    headers: {
-                        ...clientHeaders,
-                        ...form.getHeaders(),
-                        "Referer": "https://frisk.page/"
-                    }
-                }
-            ).then((res) => res.data?.file_url)
-        },
+        async () => fileHostWrapper("file", "https://616169.xyz"),
+        async () => fileHostWrapper("files[]", "https://uguu.se", "/upload.php", (res) => res.data?.files?.[0]?.url),
+        async () => fileHostWrapper("file", "https://frisk.page", "/api/files/upload", (res) => res.data?.file_url),
         async () => catbox.upload(file),
         async () => litterbox.upload(file)
     ]

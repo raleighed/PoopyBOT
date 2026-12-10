@@ -1958,7 +1958,8 @@ class Poopy {
         }
 
         for (let script of globaldata.initScripts) {
-            if ((script ?? "").match(vars.validUrl))
+            script = String(script)
+            if (script.match(vars.validUrl))
                 script = await axios.get(script).then((res) => res.data.toString()).catch(() => script)
 
             try {
