@@ -467,7 +467,7 @@ functions.rotAway = function (str = "", {
     rand = Math.random
 } = {}) {
     str = str.trim()
-
+    
     if (!rottingTime || !str || str.length > 2000) return str
 
     var rotIgnore = [
@@ -559,21 +559,21 @@ functions.rotMedia = async function (filepath, fileinfo, rottingChance = 0, rott
             scriptext = 'png'
             convertext = fileinfo.type.ext == 'png' ? ''
                 : (fileinfo.shorttype == 'gif' || fileinfo.shorttype == 'video') ? 'apng'
-                    : 'png'
-
+                : 'png'
+            
             break;
 
         case 'JPEG':
             scriptext = 'jpg'
             convertext = (fileinfo.type.ext == 'jpg' || fileinfo.type.ext == 'jpeg') ? ''
                 : 'jpg'
-
+            
             break;
 
         case 'AVI':
             scriptext = 'avi'
             convertext = fileinfo.type.ext == 'avi' ? '' : 'avi'
-
+            
             break;
     }
 
@@ -1689,14 +1689,10 @@ functions.getKeyFunc = function (string, { extraKeys = {}, extraFuncs = {}, decl
         return !(urlSpans.some(([start, end]) => index >= start && index < end)) || ((name in extra) || (declaredOnly && (name in list)))
     }
 
-    var keyFuncRegExp = /[\(\)]/g
+    for (var i in string) {
+        var char = string[i]
 
-    var match
-    while ((match = keyFuncRegExp.exec(string)) != null) {
-        var char = match[0]
-        var i = match.index
-
-        if (funcfiltered.length > 0 || pfuncfiltered.length > 0) {
+        if (funcfiltered.length > 0 || pfuncfiltered.length > 0)
             switch (char) {
                 case '(':
                     var funcmatch = matchLongestFunc(string.substring(0, i), funcfiltered) // get real function
@@ -1765,7 +1761,6 @@ functions.getKeyFunc = function (string, { extraKeys = {}, extraFuncs = {}, decl
                     }
                     break
             }
-        }
 
         if (keyfiltered.length > 0 && keyfirstletters.includes(char)) {
             var keymatch = matchLongestKey(string.substring(i), keys)
@@ -1808,7 +1803,7 @@ functions.getKeyFunc = function (string, { extraKeys = {}, extraFuncs = {}, decl
 functions.splitKeyFunc = function (string, { extraFuncs = {}, args = Infinity, separator = '|', declaredOnly = false } = {}) {
     let poopy = this
     let special = poopy.special
-    let { matchLongestFunc, regexClean } = poopy.functions
+    let { matchLongestFunc } = poopy.functions
 
     var isDefaultSeparator = separator == '|'
     var lastParenthesesIndex = -1
@@ -1840,12 +1835,9 @@ functions.splitKeyFunc = function (string, { extraFuncs = {}, args = Infinity, s
 
     var afuncfiltered = afuncs.filter((afunc) => new RegExp(`${functions.regexClean(afunc)}(?<!\\\\)_?\\(`, 'g').exec(string))
 
-    var keyFuncRegExp = new RegExp(`[\\(${regexClean(separator)}\\)]`, 'g')
-
-    var match
-    while ((match = keyFuncRegExp.exec(string)) != null) {
-        var char = match[0]
-        var i = match.index
+    for (var i in string) {
+        var char = string[i]
+        i = Number(i)
 
         switch (char) {
             case '(':
