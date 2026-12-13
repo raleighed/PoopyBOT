@@ -213,7 +213,6 @@ functions.parseRegExp = function (pattern, flags = "iu") {
 
     let match
     while ((match = pattern.match(inlineFlagRegex)) !== null) {
-        console.log("match it up", match)
         const [flag, sign, mods] = match
 
         for (const char of mods) {
