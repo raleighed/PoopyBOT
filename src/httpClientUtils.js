@@ -314,12 +314,8 @@ async function gis(opts) {
     return flatten(scriptContents.map(collectImageRefs))
 }
 
-async function fetchImages(query, {
-    unsafe = false,
-    searchProvider
-}) {
+async function fetchImages(query, { searchProvider } = {}) {
     query = query.toLowerCase().trim().replace(/\s+/g, " ")
-    unsafe = false // your choices dont matter
 
     const failImageResults = [
         {
@@ -380,7 +376,7 @@ async function fetchImages(query, {
 
             case "duckduckgo": {
                 return enqueue(clientImgQueries[provider], () =>
-                    ddgs(query, { safesearch: unsafe ? "off" : "on" }).then(results => {
+                    ddgs(query, { safesearch: "on" }).then(results => {
                         const images = results
                             .map((r) => ({ title: r.title, image: r.image, url: r.url }))
                             .filter(filterResults)
@@ -418,7 +414,7 @@ async function fetchImages(query, {
 
             case "startpage": {
                 const searchUrl = `https://www.startpage.com/sp/search?lui=english&language=english`
-                    + `&query=${encodeURIComponent(query)}&cat=images&qadf=${unsafe ? "none" : "heavy"}`
+                    + `&query=${encodeURIComponent(query)}&cat=images&qadf=heavy`
 
                 return enqueue(clientImgQueries[provider], () =>
                     cuimpClient.get(searchUrl).then((res) => {
@@ -452,7 +448,7 @@ async function fetchImages(query, {
                 return enqueue(clientImgQueries[provider], () =>
                     gis({
                         searchTerm: query,
-                        queryStringAddition: `&safe=${unsafe ? "images" : "active"}`
+                        queryStringAddition: `&safe=active`
                     }).then((results) => {
                         const images = results.map(
                             result => {

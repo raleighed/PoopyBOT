@@ -15,7 +15,7 @@ module.exports = {
             q: query,
             part: 'snippet',
             maxResults: 50,
-            safeSearch: msg.channel.nsfw ? 'none' : 'strict'
+            safeSearch: 'strict'
         }).catch(() => { })
         
         if (!res) return word

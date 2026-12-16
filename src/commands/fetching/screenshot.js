@@ -30,7 +30,7 @@ module.exports = {
 
         if (
             ipBlacklisted.find(element => site.toLowerCase().includes(element)) ||
-            (blacklisted.find(element => site.toLowerCase().includes(element)) && !msg.channel.nsfw)
+            (blacklisted.find(element => site.toLowerCase().includes(element)))
         ) {
             msg.reply("the body will not be found").catch(() => { });
             return;

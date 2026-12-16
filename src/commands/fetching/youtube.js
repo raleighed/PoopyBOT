@@ -26,7 +26,7 @@ module.exports = {
             q: search,
             part: 'snippet',
             maxResults: 50,
-            safeSearch: msg.channel.nsfw ? 'none' : 'strict'
+            safeSearch: 'strict'
         }).catch(() => { })
 
         if (!body) {

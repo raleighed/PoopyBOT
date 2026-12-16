@@ -22,7 +22,7 @@ module.exports = {
 
         var search = args.slice(1).join(" ");
 
-        var urls = await HTTPClientUtils.fetchImages(search, { unsafe: msg.channel.nsfw }).catch((e) => console.log(e))
+        var urls = await HTTPClientUtils.fetchImages(search).catch((e) => console.log(e))
 
         if (!urls) {
             await msg.reply('Error.').catch(() => { })
@@ -41,7 +41,7 @@ module.exports = {
         if (!msg.nosend) await navigateEmbed(msg.channel, async (page) => {
             addLastUrl(msg, urls[page - 1].image)
 
-            if (config.textEmbeds) return `**[${urls[page - 1].image}](${urls[page - 1].url})**\n\nImage ${page}/${urls.length}`
+            if (config.textEmbeds) return `**[${urls[page - 1].title}](<${urls[page - 1].url}>)**\n[Image](${urls[page - 1].image})\n\nImage ${page}/${urls.length}`
             else return {
                 title: "Image Search Results For " + search,
                 description: `**[${urls[page - 1].title}](${urls[page - 1].url})**`,

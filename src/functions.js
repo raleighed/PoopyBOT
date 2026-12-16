@@ -467,7 +467,7 @@ functions.rotAway = function (str = "", {
     rand = Math.random
 } = {}) {
     str = str.trim()
-    
+
     if (!rottingTime || !str || str.length > 2000) return str
 
     var rotIgnore = [
@@ -559,21 +559,21 @@ functions.rotMedia = async function (filepath, fileinfo, rottingChance = 0, rott
             scriptext = 'png'
             convertext = fileinfo.type.ext == 'png' ? ''
                 : (fileinfo.shorttype == 'gif' || fileinfo.shorttype == 'video') ? 'apng'
-                : 'png'
-            
+                    : 'png'
+
             break;
 
         case 'JPEG':
             scriptext = 'jpg'
             convertext = (fileinfo.type.ext == 'jpg' || fileinfo.type.ext == 'jpeg') ? ''
                 : 'jpg'
-            
+
             break;
 
         case 'AVI':
             scriptext = 'avi'
             convertext = fileinfo.type.ext == 'avi' ? '' : 'avi'
-            
+
             break;
     }
 
@@ -3740,13 +3740,30 @@ functions.correctUrl = async function (url, useYtdlp) {
             infoPost(`Discord URL detected`)
             return refreshedDiscordURL
         }
+    } else if (url.match(/^https\:\/\/(www\.)?klipy\.com\/gifs/) && process.env.KLIPY_KEY) {
+        var ids = url.split("/").slice(-1)[0].match(/^[a-z0-9-]+/)
+        var body = await axios(`https://api.klipy.com/api/v1/${process.env.KLIPY_KEY}/gifs/items?slugs=${ids?.[0]}`).catch(() => { })
+        if (body && body.data?.data?.data?.length) {
+            infoPost(`KLIPY URL detected`)
+            return body.data.data.data[0].file.hd.gif.url
+        }
     } else if (url.match(/^https\:\/\/(www\.)?tenor\.com\/view/) && url.match(/[0-9]+/g) && process.env.TENOR_KEY) {
         var ids = url.match(/[0-9]+/g)
         var body = await axios(`https://g.tenor.com/v1/gifs?ids=${ids[ids.length - 1]}&key=${process.env.TENOR_KEY}`).catch(() => { })
-        if (body && body.data.results.length) {
+        if (body && body.data?.results?.length) {
             infoPost(`Tenor URL detected`)
             return body.data.results[0].media[0].gif.url
         }
+    } else if (url.match(/^https\:\/\/(www\.)?giphy\.com\/gifs/) && url.match(/[a-zA-Z0-9]{15,}/g)) {
+        var ids = url.match(/[0-9a-zA-Z]{15,}/g)
+        if (ids[ids.length - 1]) {
+            infoPost(`Giphy URL detected`)
+            return `https://i.giphy.com/${ids[ids.length - 1]}.gif`
+        }
+    } else if (url.match(/^https\:\/\/media[0-9]?\.giphy\.com\/media/) && url.match(/[a-zA-Z0-9]{15,}/g)) {
+        var id = url.split("/")[4]
+        infoPost(`Giphy URL detected`)
+        return `https://i.giphy.com/${id}.gif`
     } else if (url.match(/^https\:\/\/(www\.)?gyazo\.com/)) {
         var gyazourl = url.replace(/^https\:\/\/(www\.)?gyazo\.com/, 'https://i.gyazo.com').replace(/\.[a-zA-Z0-9]+$/, "")
 

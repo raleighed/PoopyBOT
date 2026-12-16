@@ -279,7 +279,7 @@ vars.chatTools = {
 
             const response = { query }
 
-            const images = await HTTPClientUtils.fetchImages(query, { unsafe: msg.channel.nsfw }).catch(() => { })
+            const images = await HTTPClientUtils.fetchImages(query).catch(() => { })
             let order = 0
 
             response.results = images ? images.slice(0, 5).map(result => {

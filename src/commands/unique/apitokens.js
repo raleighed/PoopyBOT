@@ -266,5 +266,6 @@ module.exports = {
         value: "**ONLY USE THIS COMMAND IN PRIVATE SERVERS!** Manage tokens for different APIs, like remove.bg, YouTube, OCR, and many others. Use the command alone for more info."
     },
     cooldown: 5000,
-    type: 'Unique'
+    type: 'Unique',
+    envRequired: ['AI21_KEY', 'REMOVEBG_KEY']
 }

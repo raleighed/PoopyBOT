@@ -10,7 +10,7 @@ module.exports = {
         var split = splitKeyFunc(word, { args: 2 })
         var query = split[0] ?? ''
         var page = split[1] ?? ''
-        var urls = await HTTPClientUtils.fetchImages(query, { unsafe: msg.channel.nsfw }).catch(() => { })
+        var urls = await HTTPClientUtils.fetchImages(query).catch(() => { })
 
         if (!urls || !urls.length) return word
 

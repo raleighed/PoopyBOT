@@ -8,7 +8,7 @@ module.exports = {
     let { axios } = poopy.modules
 
     var word = randomChoice(json.arabJSON.words.filter(arab => !json.arabJSON.danger.includes(arab))).toLowerCase()
-    var res = await axios(`https://g.tenor.com/v1/search?q=${encodeURIComponent(word)}&key=${process.env.TENOR_KEY}&limit=100&contentfilter=${msg.channel.nsfw ? 'off' : 'medium'}`).catch(() => { })
+    var res = await axios(`https://api.klipy.com/v2/search?q=${encodeURIComponent(word)}&key=${process.env.KLIPY_KEY}&limit=100&contentfilter=medium`).catch(() => { })
     if (res) {
       var parsedBody = res.data
       var gif = parsedBody.results[Math.floor(Math.random() * parsedBody.results.length)].itemurl
@@ -16,8 +16,8 @@ module.exports = {
       return gif
     }
   },
-  help: { name: 'randomgif', value: 'Sends a completely random Tenor GIF.' },
+  help: { name: 'randomgif', value: 'Sends a completely random KLIPY GIF.' },
   cooldown: 2500,
   type: 'Random',
-  envRequired: ['TENOR_KEY']
+  envRequired: ['KLIPY_KEY']
 }

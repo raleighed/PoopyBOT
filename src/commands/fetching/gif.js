@@ -1,5 +1,5 @@
 module.exports = {
-    name: ['gif', 'tenor'],
+    name: ['gif', 'klipy'],
     args: [{name: "query",required: true,specifarg: false,orig: "<query>"},{name: "page",required: false,specifarg: true,orig: "[-page <number>]"}],
     execute: async function (msg, args) {
         let poopy = this
@@ -21,7 +21,7 @@ module.exports = {
         }
         var search = args.slice(1).join(" ");
 
-        var res = await axios(`https://g.tenor.com/v1/search?q=${encodeURIComponent(search)}&key=${process.env.TENOR_KEY}&limit=100&contentfilter=${msg.channel.nsfw ? 'off' : 'medium'}`).catch(() => { })
+        var res = await axios(`https://api.klipy.com/v2/search?q=${encodeURIComponent(search)}&key=${process.env.KLIPY_KEY}&limit=100&contentfilter=medium`).catch(() => { })
 
         if (!res) {
             await msg.reply('Error.').catch(() => { })
@@ -30,42 +30,35 @@ module.exports = {
 
         var results = res.data.results
 
-        var urls = [];
-
-        for (var i in results) {
-            var result = results[i]
-            urls.push(result.media[0].gif.url)
-        }
-
-        if (!urls.length) {
+        if (!results.length) {
             await msg.reply('Not found.').catch(() => { })
             return;
         }
 
         var number = page
-        if (number > urls.length) number = urls.length;
+        if (number > results.length) number = results.length;
         if (number < 1) number = 1
 
         if (!msg.nosend) await navigateEmbed(msg.channel, async (page) => {
-            addLastUrl(msg, urls[page - 1])
+            addLastUrl(msg, results[page - 1].media_formats.gif.url)
 
-            if (config.textEmbeds) return `${urls[page - 1]}\n\nGIF ${page}/${urls.length}`
+            if (config.textEmbeds) return `**[${results[page - 1].title}](<${results[page - 1].itemurl}>)**\n\n[GIF](${results[page - 1].media_formats.gif.url})\nGIF ${page}/${results.length}`
             else return {
-                title: "Tenor GIF Search Results For " + search,
-                description: "Use the arrows to navigate.",
+                title: "KLIPY GIF Search Results For " + search,
+                description: `**[${results[page - 1].title}](${results[page - 1].itemurl})**`,
                 color: 0x472604,
                 footer: {
-                    text: "GIF " + page + "/" + urls.length
+                    text: "GIF " + page + "/" + results.length
                 },
                 image: {
-                    url: urls[page - 1]
+                    url: results[page - 1].media_formats.gif.url
                 },
                 author: {
                     name: msg.author.tag,
                     icon_url: msg.author.displayAvatarURL({ dynamic: true, size: 1024, extension: 'png' })
                 }
             }
-        }, urls.length, msg.member, [
+        }, results.length, msg.member, [
             {
                 emoji: '1507804009535246418',
                 reactemoji: '❌',
@@ -79,14 +72,14 @@ module.exports = {
                 page: false
             }
         ], number, undefined, undefined, undefined, msg)
-        return urls[page - 1]
+        return results[page - 1]
     },
     help: {
-        name: 'gif/tenor <query> [-page <number>]',
-        value: 'Search for a random GIF in Tenor.\n' +
+        name: 'gif/klipy <query> [-page <number>]',
+        value: 'Search for a random GIF in KLIPY.\n' +
             'Example usage: p:gif house exploding -page 3'
     },
     cooldown: 2500,
     type: 'Fetching',
-    envRequired: ['TENOR_KEY']
+    envRequired: ['KLIPY_KEY']
 }

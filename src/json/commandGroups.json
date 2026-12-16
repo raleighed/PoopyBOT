@@ -361,6 +361,7 @@
             "bing",
             "gif",
             "image",
+            "tenor",
             "youtube"
         ],
         "description": "Search for things on the web."
