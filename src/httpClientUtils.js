@@ -481,7 +481,7 @@ async function fetchImages(query, { searchProvider } = {}) {
         if (clientImgQueries[provider]?.cooldown) return lastProviderResults ?? failImageResults
 
         searchResults = await performProviderSearch(provider).catch(() => { }) ?? failImageResults
-        if (searchResults != failImageResults) {
+        if (searchResults.length && searchResults != failImageResults) {
             clientImgResults[provider] ??= {}
             clientImgResults[provider][query] = {
                 lastSearch: Date.now(),
