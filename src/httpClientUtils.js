@@ -337,6 +337,12 @@ async function fetchImages(query, { searchProvider } = {}) {
         && self.findIndex(r => result.image == r.image) == i
 
     async function performProviderSearch(provider) {
+        function onSearchFailure(timeout = 30_000) {
+            clientImgQueries[provider].cooldown = true
+            setTimeout(() => clientImgQueries[provider].cooldown = false, timeout)
+            return failImageResults
+        }
+        
         switch (provider) {
             case "searxng": {
                 const searchUrl = `https://searx.projectlounge.pw/search?format=json&safesearch=2&language=en`
@@ -344,6 +350,13 @@ async function fetchImages(query, { searchProvider } = {}) {
 
                 return enqueue(clientImgQueries[provider], () =>
                     axiosClient.get(searchUrl).then((res) => {
+                        if (
+                            !res.data.results?.length &&
+                            res.data.unresponsive_engines?.every(
+                                ([_, reason]) => reason.toLowerCase().includes("suspended")
+                            )
+                        ) return handleSearchFailure()
+
                         const images = res.data.results
                             .map(result => {
                                 const image = result.img_src
@@ -367,11 +380,7 @@ async function fetchImages(query, { searchProvider } = {}) {
                             .filter(filterResults)
 
                         return images
-                    }).catch(() => {
-                        clientImgQueries[provider].cooldown = true
-                        setTimeout(() => clientImgQueries[provider].cooldown = false, 30_000)
-                        return failImageResults
-                    }))
+                    }).catch(() => handleSearchFailure())
             }
 
             case "duckduckgo": {
@@ -382,11 +391,7 @@ async function fetchImages(query, { searchProvider } = {}) {
                             .filter(filterResults)
 
                         return images
-                    }).catch(() => {
-                        clientImgQueries[provider].cooldown = true
-                        setTimeout(() => clientImgQueries[provider].cooldown = false, 60_000 * 5)
-                        return failImageResults
-                    }))
+                    }).catch(() => handleSearchFailure())
             }
 
             case "unsplash": {
@@ -437,11 +442,7 @@ async function fetchImages(query, { searchProvider } = {}) {
                             .filter(filterResults)
 
                         return images
-                    }).catch(() => {
-                        clientImgQueries[provider].cooldown = true
-                        setTimeout(() => clientImgQueries[provider].cooldown = false, 60_000 * 5)
-                        return failImageResults
-                    }))
+                    }).catch(() => handleSearchFailure())
             }
 
             case "google": {
@@ -464,11 +465,7 @@ async function fetchImages(query, { searchProvider } = {}) {
                         ).filter(filterResults)
 
                         return images
-                    }).catch(() => {
-                        clientImgQueries[provider].cooldown = true
-                        setTimeout(() => clientImgQueries[provider].cooldown = false, 60_000 * 5)
-                        return failImageResults
-                    }))
+                    }).catch(() => handleSearchFailure())
             }
         }
     }
