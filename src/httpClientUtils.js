@@ -380,7 +380,7 @@ async function fetchImages(query, { searchProvider } = {}) {
                             .filter(filterResults)
 
                         return images
-                    }).catch(() => handleSearchFailure())
+                    }).catch(() => handleSearchFailure()))
             }
 
             case "duckduckgo": {
@@ -391,30 +391,7 @@ async function fetchImages(query, { searchProvider } = {}) {
                             .filter(filterResults)
 
                         return images
-                    }).catch(() => handleSearchFailure())
-            }
-
-            case "unsplash": {
-                return cuimpClient.get("https://api.unsplash.com/search/photos", {
-                    params: {
-                        query,
-                        per_page: 100
-                    },
-                    headers: {
-                        Authorization: `Client-ID ${process.env.UNSPLASH_ACCESS_KEY}`
-                    }
-                }).then(res => {
-                    const images = res.data.results.map(img => {
-                        const url = img.urls.regular
-
-                        return {
-                            title: "Unsplash Image Result",
-                            image: url, url
-                        }
-                    })
-
-                    return images
-                })
+                    }).catch(() => handleSearchFailure()))
             }
 
             case "startpage": {
@@ -442,7 +419,7 @@ async function fetchImages(query, { searchProvider } = {}) {
                             .filter(filterResults)
 
                         return images
-                    }).catch(() => handleSearchFailure())
+                    }).catch(() => handleSearchFailure()))
             }
 
             case "google": {
@@ -465,7 +442,32 @@ async function fetchImages(query, { searchProvider } = {}) {
                         ).filter(filterResults)
 
                         return images
-                    }).catch(() => handleSearchFailure())
+                    }).catch(() => handleSearchFailure()))
+            }
+
+            case "unsplash": {
+                return cuimpClient.get("https://api.unsplash.com/search/photos", {
+                    params: {
+                        query,
+                        per_page: 100
+                    },
+                    headers: {
+                        Authorization: `Client-ID ${process.env.UNSPLASH_ACCESS_KEY}`
+                    }
+                }).then(res => {
+                    const images = res.data.results.map(img => {
+                        const url = img.urls.regular
+
+
+                        return {
+                            title: "Unsplash Image Result",
+                            image: url, url
+                        }
+                    })
+
+
+                    return images
+                })
             }
         }
     }
