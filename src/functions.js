@@ -1,4 +1,4 @@
-const { os, fs, CryptoJS, DiscordTypes, axios, mathjs } = require('./modules')
+const { os, fs, CryptoJS, DiscordTypes, axios, mathjs, RE2 } = require('./modules')
 let vars = require('./vars')
 let functions = {}
 
@@ -234,7 +234,7 @@ functions.parseRegExp = function (pattern, flags = "iu") {
     }
 
     try {
-        return new RegExp(pattern, Array.from(flags).join(''))
+        return new RE2(pattern, Array.from(flags).join(''))
     } catch (_) {
         return /(?!)/
     }

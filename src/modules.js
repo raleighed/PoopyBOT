@@ -13,6 +13,7 @@ modules.axios = require('axios')
 modules.cuimp = require('cuimp')
 modules.FormData = require('form-data')
 modules.cheerio = require('cheerio')
+modules.RE2 = require('re2')
 modules.xml2json = require('xml2js').parseStringPromise
 modules.util = require('util')
 modules.cron = require('cron')

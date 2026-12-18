@@ -1087,6 +1087,8 @@ class Poopy {
 
                 var words = origcontent.toLowerCase().split(/\s+/g)
 
+                var findWord = (w) => words.some(word => word.replace(/[^a-z]/g, "").includes(w))
+
                 // else if else if selselaesl seif sia esla fiwsa eaisf afis asifasfd
                 if (msg.reference) {
                     const channelData = tempdata[msg.channel.guild?.id]?.[msg.channel.id]
@@ -1130,7 +1132,7 @@ class Poopy {
                             }).catch(() => { })
                         }
                     }
-                } else if (words.includes('prefix') && words.includes('reset')) {
+                } else if (findWord('prefix') && findWord('reset')) {
                     var findCmd = findCommand('setprefix')
 
                     if (findCmd.cooldown) {
@@ -1145,16 +1147,16 @@ class Poopy {
                         msg.channel.sendTyping().catch(() => { })
                     })
                 } else if (
-                    (words.includes('happy') || words.includes('hapy') || words.includes('happi')) &&
-                    (words.includes('birthday') || words.includes('birth') || words.includes('bday'))
+                    (findWord('happy') || findWord('hapy') || findWord('happi')) &&
+                    (findWord('birthday') || findWord('birth') || findWord('bday'))
                 ) {
                     await msg.reply('Thank you!').catch(() => { })
-                } else if (words.includes('lore')) {
+                } else if (findWord('lore')) {
                     await msg.reply({
                         content: `Well... If you played a little bit with \`${config.globalPrefix}poop\`, I could give you some...`,
                         allowedMentions: fetchPingPerms(msg)
                     }).catch(() => { })
-                } else if ((words.includes('how') && words.includes('are') && words.includes('you')) || (words.includes('what') && words.includes('up')) || (words.includes('what') && words.includes('doing')) || words.includes('wassup') || (words.includes('how') && words.includes('it') && words.includes('going'))) {
+                } else if ((findWord('how') && findWord('are') && findWord('you')) || (findWord('what') && findWord('up')) || (findWord('what') && findWord('doing')) || findWord('wassup') || (findWord('how') && findWord('it') && findWord('going'))) {
                     var activity = bot.user.presence.activities[0]
                     if (activity) {
                         await msg.reply({
@@ -1164,42 +1166,42 @@ class Poopy {
                     }
                 } else if (
                     words.some(w => w.match(/.*\?$/)) ||
-                    words.includes('is') ||
-                    words.includes('do') ||
-                    words.includes('did') ||
-                    words.includes('are') ||
-                    words.includes('will') ||
-                    words.includes('were') ||
-                    words.includes('can') ||
-                    words.includes('if') ||
-                    words.includes('when') ||
-                    words.includes('where') ||
-                    words.includes('how') ||
-                    words.includes('why') ||
-                    words.includes('what') ||
-                    words.includes('who')
+                    findWord('is') ||
+                    findWord('do') ||
+                    findWord('did') ||
+                    findWord('are') ||
+                    findWord('will') ||
+                    findWord('were') ||
+                    findWord('can') ||
+                    findWord('if') ||
+                    findWord('when') ||
+                    findWord('where') ||
+                    findWord('how') ||
+                    findWord('why') ||
+                    findWord('what') ||
+                    findWord('who')
                 ) {
                     await msg.reply(randomChoice(arrays.eightball)).catch(() => { })
-                } else if (words.includes('thank') || words.includes('thanks') || words.includes('thx')) {
+                } else if (findWord('thank') || findWord('thanks') || findWord('thx')) {
                     await msg.reply('You\'re welcome!').catch(() => { })
                 } else if (words.some(w => w.match(/^(bitch|.+fucker|loser|.+ass|dipshit|retard|moron|buffoon|idiot|stupid.+|gay.+|dumb.+|kys|clanker|die|rot|nig.+|fag.+)$/))) {
                     await msg.reply('Shut up.').catch(() => { })
                 } else if (words.some(w => w.match(/^(hi+|yo+|hello+|howdy|hey(a+)?)$/))) {
                     await msg.reply('Yo! What\'s up?').catch(() => { })
                 } else if (
-                    words.includes('no') ||
-                    words.includes('nope') ||
-                    words.includes('nah')
+                    findWord('no') ||
+                    findWord('nope') ||
+                    findWord('nah')
                 ) {
                     await msg.reply(':(').catch(() => { })
                 } else if (
-                    words.includes('ye') ||
-                    words.includes('yes') ||
-                    words.includes('yea') ||
-                    words.includes('yeah') ||
-                    words.includes('yep') ||
-                    words.includes('ya') ||
-                    words.includes('yup')
+                    findWord('ye') ||
+                    findWord('yes') ||
+                    findWord('yea') ||
+                    findWord('yeah') ||
+                    findWord('yep') ||
+                    findWord('ya') ||
+                    findWord('yup')
                 ) {
                     await msg.reply(':)').catch(() => { })
                 } else {
