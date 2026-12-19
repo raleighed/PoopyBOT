@@ -844,7 +844,7 @@ functions.updateGenAiModel = async function (
 
     if (!tempdata[msg.guild.id].messageModel) {
         tempdata[msg.guild.id].messageModel = new GenAIWorker(
-            tempdata[msg.guild.id].messages.map(m => m.content)
+            (tempdata[msg.guild.id]?.messages ?? []).map(m => m.content)
         );
     }
 

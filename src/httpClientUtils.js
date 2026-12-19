@@ -337,7 +337,7 @@ async function fetchImages(query, { searchProvider } = {}) {
         && self.findIndex(r => result.image == r.image) == i
 
     async function performProviderSearch(provider) {
-        function onSearchFailure(timeout = 30_000) {
+        function handleSearchFailure(timeout = 30_000) {
             clientImgQueries[provider].cooldown = true
             setTimeout(() => clientImgQueries[provider].cooldown = false, timeout)
             return failImageResults
