@@ -1146,11 +1146,6 @@ class Poopy {
                         }).catch(() => { })
                         msg.channel.sendTyping().catch(() => { })
                     })
-                } else if (
-                    (findWord('happy') || findWord('hapy') || findWord('happi')) &&
-                    (findWord('birthday') || findWord('birth') || findWord('bday'))
-                ) {
-                    await msg.reply('Thank you!').catch(() => { })
                 } else if (findWord('lore')) {
                     await msg.reply({
                         content: `Well... If you played a little bit with \`${config.globalPrefix}poop\`, I could give you some...`,
