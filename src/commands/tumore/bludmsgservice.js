@@ -34,7 +34,7 @@ module.exports = {
             { PlayerId: parseNumber(inQueryRaw, { min: 1, round: true }) }
         ) : {}
 
-        var res = await axios.post(`https://apis.roblox.com/messaging-service/v1/universes/7091645916/topics/${process.env.BLUD_TOPIC}`, {
+        var res = await axios.post(`https://apis.roblox.com/messaging-service/v1/universes/10778171161/topics/${process.env.BLUD_TOPIC}`, {
             message: JSON.stringify({
                 Topic: topic,
                 Inquery: inQuery
