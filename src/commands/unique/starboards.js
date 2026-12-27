@@ -95,6 +95,61 @@ module.exports = {
         description: "Edits the starboard config with the specified ID."
     },
     {
+        name: "filter",
+        args: [
+            {
+                name: "starboardId",
+                required: true,
+                specifarg: false,
+                orig: "<starboardId>",
+                autocomplete: function (interaction) {
+                    let poopy = this
+                    return poopy.data.botData.starboards
+                        .filter(c => c.guildId == interaction.guild.id)
+                        .map(c => c.id)
+                }
+            },
+            {
+                name: "type",
+                required: true,
+                specifarg: false,
+                orig: "<whitelist/blacklist>",
+                autocomplete: [
+                    "whitelist",
+                    "blacklist"
+                ]
+            },
+            {
+                name: "action",
+                required: true,
+                specifarg: false,
+                orig: "<add/remove>",
+                autocomplete: [
+                    "add",
+                    "remove"
+                ]
+            },
+            {
+                name: "channel",
+                required: false,
+                specifarg: false,
+                orig: "[channel]",
+                autocomplete: function (interaction) {
+                    let poopy = this
+                    let { Discord } = poopy.modules
+
+                    return interaction.guild.channels.cache
+                        .filter(c => c.type != Discord.ChannelType.PublicThread &&
+                            c.type != Discord.ChannelType.PrivateThread &&
+                            c.type != Discord.ChannelType.AnnouncementThread)
+                        .sort((a, b) => a.name.localeCompare(b.name))
+                        .map(c => ({ name: c.name, value: c.id }))
+                }
+            }
+        ],
+        description: "Manages the channel whitelist and blacklist of a starboard."
+    },
+    {
         name: "delete",
         args: [{
             name: "starboardId",
@@ -191,35 +246,44 @@ module.exports = {
                 var starboardId = args[1]
                 var starboard = data.botData.starboards.find(t => t.id === starboardId && t.guildId === msg.guild.id)
 
-                if (starboard) {
-                    if (!msg.nosend) {
-                        if (config.textEmbeds) {
-                            await msg.reply({
-                                content: `**Channel:** <#${starboard.channelId}>\n**Threshold:** ${starboard.threshold}\n**Emoji:** ${starboard.emoji}`,
-                                allowedMentions: fetchPingPerms(msg)
-                            }).catch(() => { })
-                        } else {
-                            await msg.reply({
-                                embeds: [{
-                                    title: `Starboard Info (ID: ${starboard.id})`,
-                                    description: `**Channel:** <#${starboard.channelId}>\n**Threshold:** ${starboard.threshold}\n**Emoji:** ${starboard.emoji}`,
-                                    color: 0x472604,
-                                    footer: {
-                                        icon_url: bot.user.displayAvatarURL({
-                                            dynamic: true, size: 1024, extension: 'png'
-                                        }),
-                                        text: bot.user.displayName
-                                    },
-                                }],
-                                allowedMentions: fetchPingPerms(msg)
-                            }).catch(() => { })
-                        }
-                    }
-                    return `Starboard Info (ID: \`${starboard.id}\`)\nChannel: <#${starboard.channelId}>\n**Threshold:** ${starboard.threshold}\n**Emoji:** ${starboard.emoji}`
-                } else {
+                if (!starboard) {
                     await msg.reply(`No starboard found with that ID in this server.`).catch(() => { })
                     return
                 }
+
+                starboard.mode ??= 'blacklist'
+                starboard.filter ??= []
+
+                var channels = starboard.filter.map(id => `- <#${id}>`)
+                var channelChunks = chunkArray(channels, 10)
+
+                return await navigateEmbed(
+                    msg.channel, async (page) => {
+                        var response = `**Channel:** <#${starboard.channelId}>\n**Threshold:** ${starboard.threshold}\n**Emoji:** ${starboard.emoji}\n`
+                            + `**Filter (${starboard.mode.toCapperCase()}):**${channelChunks.length ? `\n${channelChunks[page - 1].join('\n')}` : ' None.'}`
+
+                        if (config.textEmbeds) return `**Starboard Info (ID: \`${starboard.id}\`)**\n\n${response}`
+                        else return {
+                            title: `Starboard Info (ID: \`${starboard.id}\`)`,
+                            description: response,
+                            color: 0x472604,
+                            footer: {
+                                icon_url: bot.user.displayAvatarURL({
+                                    dynamic: true, size: 1024, extension: 'png'
+                                }),
+                                text: `Page ${page}/${channelChunks.length || 1}`
+                            },
+                        }
+                    },
+                    channelChunks.length,
+                    msg.member,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    msg
+                )
             },
 
             add: async (msg, args) => {
@@ -301,15 +365,14 @@ module.exports = {
                 if (!msg.nosend) {
                     await msg.reply({
                         content: `✅ Added starboard \`${starboardId}\` in <#${channel.id}>.\n` +
-                           `-# **Threshold:** ${threshold}\n` +
-                           `-# **Emoji:** ${emoji}`,
+                            `-# **Threshold:** ${threshold}\n` +
+                            `-# **Emoji:** ${emoji}`,
                         allowedMentions: fetchPingPerms(msg)
                     }).catch(() => { });
                 }
 
                 return `✅ Added starboard \`${starboardId}\`.`;
             },
-
 
             edit: async (msg, args) => {
                 if (!(msg.channel.permissionsFor(msg.member).has(DiscordTypes.PermissionFlagsBits.ManageGuild)
@@ -387,6 +450,96 @@ module.exports = {
                 return `✅ Updated starboard \`${starboardId}\`.`;
             },
 
+            filter: async (msg, args) => {
+                if (!(msg.channel.permissionsFor(msg.member).has(DiscordTypes.PermissionFlagsBits.ManageGuild)
+                    || msg.channel.permissionsFor(msg.member).has(DiscordTypes.PermissionFlagsBits.ManageMessages)
+                    || msg.member.permissions.has(DiscordTypes.PermissionFlagsBits.Administrator)
+                    || msg.author.id === msg.guild.ownerId
+                    || config.ownerids.includes(msg.author.id))) {
+
+                    await msg.reply('You need to be a moderator to execute that!').catch(() => { })
+                    return
+                }
+
+                if (!args[1]) {
+                    await msg.reply('You gotta specify a starboard ID!').catch(() => { })
+                    return
+                }
+
+                let starboardId = args[1]
+
+                let starboard = data.botData.starboards.find(
+                    s => s.id === starboardId && s.guildId === msg.guild.id
+                )
+
+                if (!starboard) {
+                    await msg.reply('No starboard found with that ID in this server.').catch(() => { })
+                    return
+                }
+
+                let type = args[2]?.toLowerCase()
+                let action = args[3]?.toLowerCase()
+
+                if (!['whitelist', 'blacklist'].includes(type)) {
+                    await msg.reply('You must specify either whitelist or blacklist.').catch(() => { })
+                    return
+                }
+
+                if (!['add', 'remove', 'list'].includes(action)) {
+                    await msg.reply('You must specify add, remove, or list.').catch(() => { })
+                    return
+                }
+
+                starboard.mode ??= 'blacklist'
+                starboard.filter ??= []
+
+                let channelMatch = args[4]?.match(/^<#(\d+)>$|^(\d{10,})$/)
+
+                if (!channelMatch) {
+                    await msg.reply('You must specify a valid channel.').catch(() => { })
+                    return
+                }
+
+                let channelId = channelMatch[1] || channelMatch[2]
+                let channel = msg.guild.channels.cache.get(channelId)
+
+                if (!channel) {
+                    await msg.reply('Invalid channel.').catch(() => { })
+                    return
+                }
+
+                if (action === 'add') {
+                    starboard.mode = type
+
+                    if (starboard.filter.includes(channel.id)) {
+                        await msg.reply(`That channel is already in the ${type}.`).catch(() => { })
+                        return
+                    }
+
+                    starboard.filter.push(channel.id)
+                }
+
+                if (action === 'remove') {
+                    starboard.mode = type
+
+                    if (!starboard.filter.includes(channel.id)) {
+                        await msg.reply(`That channel isn't in the ${type}.`).catch(() => { })
+                        return
+                    }
+
+                    starboard.filter = starboard.filter.filter(id => id !== channel.id)
+                }
+
+                let response = `✅ ${action === 'add' ? 'Added' : 'Removed'} <#${channel.id}> ${action === 'add' ? 'to' : 'from'} the filter (${type}) of starboard \`${starboardId}\`.`
+
+                await msg.reply({
+                    content: response,
+                    allowedMentions: fetchPingPerms(msg)
+                }).catch(() => { })
+
+                return response
+            },
+
             delete: async (msg, args) => {
                 if (!(msg.channel.permissionsFor(msg.member).has(DiscordTypes.PermissionFlagsBits.ManageGuild)
                     || msg.channel.permissionsFor(msg.member).has(DiscordTypes.PermissionFlagsBits.ManageMessages)
@@ -433,6 +586,7 @@ module.exports = {
                 "**info** <starboardId> - Displays the info of the starboard that has been set up with the respective ID.\n" +
                 "**add** [channel] {threshold} {emoji (can also be ANY)} [-keep] (moderator only) - Sets up a new starboard with the specified threshold and emoji.\n" +
                 "**edit** <starboardId> {threshold} {emoji (can also be ANY)} (moderator only) - Edits the starboard config with the specified ID, if it exists.\n" +
+                "**filter** <starboardId> <whitelist/blacklist> <add/remove> [channel] (moderator only) - Filters allowed and disallowed channels for a starboard.\n" +
                 "**delete** <starboardId> (moderator only) - Deletes the starboard config from the server, if it exists."
             if (!msg.nosend) {
                 if (config.textEmbeds) msg.reply(instruction).catch(() => { })

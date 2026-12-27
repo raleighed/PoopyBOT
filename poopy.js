@@ -1213,16 +1213,14 @@ class Poopy {
             var messages = data.guildData[msg.guild?.id]?.messages
             var tmpMessages = tempdata[msg.guild?.id]?.messages
 
-            var prefix = data.guildData[msg.guild?.id]?.prefix ?? config.globalPrefix
-
             if (messages && tmpMessages) {
                 var messageIndex = messages.findIndex(m => m.id == msg.id)
                 if (messageIndex > -1) {
                     var findMessage = messages[messageIndex]
                     var findTmpMessage = tmpMessages[messageIndex]
 
-                    var oldCleanMessage = cleanKeywords(oldMsg.content, oldMsg) // cleanContentPreserveEmojis(oldMsg.content, oldMsg.channel).replace(/\@/g, '@‌')
-                    var cleanMessage = cleanKeywords(msg.content, msg) // cleanContentPreserveEmojis(msg.content, msg.channel).replace(/\@/g, '@‌')
+                    var oldCleanMessage = cleanKeywords(oldMsg.content, oldMsg)
+                    var cleanMessage = cleanKeywords(msg.content, msg)
 
                     await updateGenAiModel(oldMsg, {
                         sample: oldCleanMessage,
@@ -1253,7 +1251,7 @@ class Poopy {
             if (messages && tmpMessages) {
                 var messageIndex = messages.findIndex(m => m.id == msg.id)
                 if (messageIndex > -1) {
-                    var cleanMessage = cleanKeywords(msg.content, msg) // cleanContentPreserveEmojis(msg.content, msg.channel).replace(/\@/g, '@‌')
+                    var cleanMessage = cleanKeywords(msg.content, msg)
 
                     await updateGenAiModel(msg, {
                         sample: cleanMessage,
@@ -1379,8 +1377,17 @@ class Poopy {
 
             reaction = msg.reactions.cache.find(r => r.emoji.toString() == emoji) ?? reaction
 
-            const starboards = data.botData.starboards.filter(
-                s => s.guildId == msg?.guild?.id && (s.emoji == emoji || s.emoji == "ANY")
+            const starboards = data.botData.starboards.filter(s =>
+                s.guildId == msg?.guild?.id &&
+                (s.emoji == emoji || s.emoji == "ANY") &&
+                (
+                    s.mode == "whitelist" ?
+                        (
+                            !(s.filter ?? []).length ||
+                            s.filter.includes(msg.channel.id)
+                        ) :
+                        !(s.filter ?? []).includes(msg.channel.id)
+                )
             )
 
             if (
@@ -1575,9 +1582,6 @@ class Poopy {
                     if (starboardMsg) {
                         starboard.messages[origMsg.id] = starboardMsg.id
                         starboard.messages[msg.id] = starboardMsg.id
-                    } else {
-                        console.log('toilet')
-                        console.log(channel)
                     }
                 }
 
