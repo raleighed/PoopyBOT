@@ -1392,9 +1392,9 @@ class Poopy {
                     s.mode == "whitelist" ?
                         (
                             !(s.filter ?? []).length ||
-                            channelParentIds.some(id => s.filter.includes(id))
+                            channelParentIds.some(id =>(s.filter ?? []).includes(id))
                         ) :
-                        !channelParentIds.some(id => s.filter.includes(id))
+                        !channelParentIds.some(id => (s.filter ?? []).includes(id))
                 )
             )
 
