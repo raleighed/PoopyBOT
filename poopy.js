@@ -1377,6 +1377,14 @@ class Poopy {
 
             reaction = msg.reactions.cache.find(r => r.emoji.toString() == emoji) ?? reaction
 
+            const channelParentIds = []
+            let channelParent = msg?.channel
+
+            while (channelParent) {
+                channelParentIds.push(channelParent.id)
+                channelParent = channelParent.parent
+            }
+
             const starboards = data.botData.starboards.filter(s =>
                 s.guildId == msg?.guild?.id &&
                 (s.emoji == emoji || s.emoji == "ANY") &&
@@ -1384,9 +1392,9 @@ class Poopy {
                     s.mode == "whitelist" ?
                         (
                             !(s.filter ?? []).length ||
-                            s.filter.includes(msg.channel.id)
+                            channelParentIds.some(id => s.filter.includes(id))
                         ) :
-                        !(s.filter ?? []).includes(msg.channel.id)
+                        !channelParentIds.some(id => s.filter.includes(id))
                 )
             )
 
